@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ model_name }} — MetroFlow Intelligence{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-trail">
+  <a href="{% url 'AdminScreen' %}">MetroFlow</a>
+  <span class="breadcrumb-separator">/</span>
+  <a href="{% url 'AdminScreen' %}">Models</a>
+  <span class="breadcrumb-separator">/</span>
+  <span class="breadcrumb-current">{{ model_type }}</span>
+</div>
+
+<!-- Header Row -->
+<div class="page-header-row">
+  <div>
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+      <h1 class="page-headline" style="margin-bottom: 0;">{{ model_name }}</h1>
+      <span class="badge-tag {% if model_type == 'MLP' %}info{% elif model_type == 'AFFN-GRU' %}info{% else %}success{% endif %}">
+        {{ model_tag }}
+      </span>
+    </div>
+    <p class="page-subheadline">{{ description }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="?re_evaluate=1" class="btn btn-secondary" id="rerunEvalBtn" onclick="showEvalLoading()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+      <span>Re-evaluate Model</span>
+    </a>
+    <a href="{% url 'Graphs' %}" class="btn btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>View in Model Comparison →</span>
+    </a>
+  </div>
+</div>
+
+<!-- Loading Banner (Hidden by default, triggered on re-evaluate) -->
+<div id="evalLoadingBanner" style="display: none; margin-bottom: 20px;">
+  <div class="metro-alert info">
+    <span class="loading-spinner" style="border-top-color: #2563EB;"></span>
+    <span>Executing neural forward pass and evaluating 1,000 holdout observations...</span>
+  </div>
+</div>
+
+<!-- Key Performance Metrics Grid -->
+<div class="stat-grid">
+  <!-- Metric 1: Normalized RMSE -->
+  <div class="stat-card">
+    <div class="stat-card-top">
+      <span class="stat-label">RMSE (Normalized)</span>
+      <div class="stat-icon-wrapper stat-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ metrics.rmse }}</div>
+    <div class="stat-delta">
+      <span class="badge-tag info">Scale [0, 1]</span>
+      <span>Root Mean Squared Error</span>
+    </div>
+  </div>
+
+  <!-- Metric 2: MAPE -->
+  <div class="stat-card">
+    <div class="stat-card-top">
+      <span class="stat-label">MAPE (Percentage Deviation)</span>
+      <div class="stat-icon-wrapper stat-icon-teal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ metrics.mape }}</div>
+    <div class="stat-delta">
+      <span class="badge-tag success">Mean Absolute % Error</span>
+      <span>Label: MAPE</span>
+    </div>
+  </div>
+
+  <!-- Metric 3: Unscaled Flow RMSE -->
+  <div class="stat-card">
+    <div class="stat-card-top">
+      <span class="stat-label">Physical Flow RMSE</span>
+      <div class="stat-icon-wrapper stat-icon-purple">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ metrics.rmse_unscaled }}</div>
+    <div class="stat-delta">
+      <span class="badge-tag warning">Passengers / Hour</span>
+      <span>Original matrix scale</span>
+    </div>
+  </div>
+
+  <!-- Metric 4: Test Sample Verification -->
+  <div class="stat-card">
+    <div class="stat-card-top">
+      <span class="stat-label">Evaluation Integrity</span>
+      <div class="stat-icon-wrapper stat-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value" style="font-size: 20px;">1,000 Samples</div>
+    <div class="stat-delta">
+      <span class="badge-tag success">Verified Holdout</span>
+      <span>No Data Leakage</span>
+    </div>
+  </div>
+</div>
+
+<!-- Actual vs Predicted Line Chart Card -->
+<div class="chart-container">
+  <div class="chart-header">
+    <div>
+      <div class="card-title">Forecasting Accuracy: Ground Truth vs. Predicted Passenger Flow</div>
+      <div class="card-subtitle">Visual tracking of sequential test observations against model predictions (High-Resolution Plot)</div>
+    </div>
+    <span class="badge-tag info">Live Computed Graph</span>
+  </div>
+
+  <div class="chart-image-wrapper">
+    <img src="data:image/png;base64,{{ chart_b64 }}" alt="{{ model_name }} Actual vs Predicted Chart">
+  </div>
+</div>
+
+<!-- Architecture Breakdown Card -->
+<div class="arch-card">
+  <div class="arch-header">
+    <div>
+      <div class="card-title">Neural Network Architecture & Topological Layer Specification</div>
+      <div class="card-subtitle">Mathematical layers, dimensional representations, and algorithmic design choices</div>
+    </div>
+    <span class="badge-tag {% if model_type == 'AFFN-LSTM' %}warning{% else %}info{% endif %}">
+      {{ model_type }} Specification
+    </span>
+  </div>
+
+  <div class="arch-layer-list">
+    {% for layer in architecture_layers %}
+      <div class="arch-layer-item">
+        <div class="arch-layer-name">
+          <span style="display:inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary-accent);"></span>
+          <strong>{{ layer.name }}</strong>
+        </div>
+        <div class="arch-layer-meta">{{ layer.spec }}</div>
+        <div style="font-size: 11.5px; color: var(--text-secondary); max-width: 320px;">{{ layer.notes }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div style="margin-top: 16px; padding: 12px 16px; background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;">
+    <strong>Design Analysis:</strong> {{ architecture_notes }}
+  </div>
+</div>
+
+<!-- Sample Observation Comparison Table -->
+<div class="metro-card">
+  <div class="card-header">
+    <div class="card-title-group">
+      <div class="stat-icon-wrapper stat-icon-blue" style="width: 32px; height: 32px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Sample Prediction Observations (First 25 Holdout Sequences)</div>
+        <div class="card-subtitle">Exact comparison between true recorded passenger flow and model forecasted demand</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="metro-table">
+      <thead>
+        <tr>
+          <th>Sample #</th>
+          <th>Actual Passenger Flow (Pass/hr)</th>
+          <th>Forecasted Demand (Pass/hr)</th>
+          <th>Absolute Error |y - ŷ|</th>
+          <th>Percentage Deviation (%)</th>
+          <th>Accuracy Confidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sample_rows %}
+          <tr>
+            <td style="font-weight: 600; color: #94A3B8;">Observation #{{ row.index }}</td>
+            <td style="font-weight: 600; color: #EF4444;">{{ row.actual }}</td>
+            <td class="{% if model_type == 'AFFN-LSTM' %}pred-lstm{% elif model_type == 'AFFN-GRU' %}pred-gru{% else %}pred-mlp{% endif %}">
+              {{ row.predicted }}
+            </td>
+            <td>{{ row.error }}</td>
+            <td>{{ row.error_pct }}%</td>
+            <td>
+              {% if row.error_pct < 20 %}
+                <span class="badge-tag success">High (&lt;20%)</span>
+              {% elif row.error_pct < 50 %}
+                <span class="badge-tag info">Moderate</span>
+              {% else %}
+                <span class="badge-tag warning">Peak Variance</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function showEvalLoading() {
+    const banner = document.getElementById('evalLoadingBanner');
+    const btn = document.getElementById('rerunEvalBtn');
+    if (banner) banner.style.display = 'block';
+    if (btn) {
+      btn.classList.add('disabled');
+      btn.innerHTML = '<span class="loading-spinner" style="border-top-color: #172033;"></span> <span>Computing...</span>';
+    }
+  }
+</script>
+{% endblock %}
+

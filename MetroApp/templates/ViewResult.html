@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evaluation Results — MetroFlow Intelligence{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-trail">
+  <a href="{% url 'AdminScreen' %}">MetroFlow</a>
+  <span class="breadcrumb-separator">/</span>
+  <span class="breadcrumb-current">Evaluation Results</span>
+</div>
+
+<div class="page-header-row">
+  <div>
+    <h1 class="page-headline">Model Evaluation & Processing Results</h1>
+    <p class="page-subheadline">Detailed output from dataset transformation or model forecasting execution.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'Graphs' %}" class="btn btn-primary">
+      <span>View Model Comparison →</span>
+    </a>
+  </div>
+</div>
+
+{% if img %}
+  <div class="chart-container">
+    <div class="chart-header">
+      <div class="card-title">Performance Graph Visualization</div>
+      <span class="badge-tag info">Live Plot</span>
+    </div>
+    <div class="chart-image-wrapper">
+      <img src="data:image/png;base64,{{ img }}" alt="Generated Performance Chart">
+    </div>
+  </div>
+{% endif %}
+
+<div class="metro-card">
+  <div class="card-header">
+    <div class="card-title">Computed Tabular Output</div>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      {{ data|safe }}
+    </div>
+  </div>
+</div>
+{% endblock %}
