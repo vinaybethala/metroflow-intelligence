@@ -1,6 +1,14 @@
 # MetroFlow Intelligence 🚇🧠
 ### Intelligent Adaptive Feature Fusion Network for Origin-Destination Passenger Flow Forecasting in Metro Systems
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://metroflow-intelligence.onrender.com)
+[![Python](https://img.shields.io/badge/Python-3.7-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-1.14-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Django](https://img.shields.io/badge/Django-2.1.7-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+
+> 🌐 **Live Production Deployment**: [https://metroflow-intelligence.onrender.com](https://metroflow-intelligence.onrender.com)
+
 A deep spatial-temporal learning platform designed to capture inter-station topological graphs, recurrent passenger flow transitions, and environmental meteorological factors for accurate Origin-Destination (OD) demand forecasting across urban transit networks.
 
 ---
@@ -34,10 +42,22 @@ Accurate origin-destination (OD) passenger flow prediction is crucial for modern
 - **Deep Learning Frameworks**: TensorFlow 1.14 / Keras 2.3
 - **Spatial & Temporal Modeling**: Graph Convolutions (EMGC), Bidirectional GRU, LSTM
 - **Backend & Web Framework**: Django 2.1.7 (Python Web Framework)
+- **Production Server**: Gunicorn WSGI Server (Dockerized Container)
 - **Data Engineering**: Pandas, NumPy, Scikit-Learn
 - **Visualization**: High-Resolution Matplotlib (Automated Base64 plot rendering)
 - **Database**: SQLite3
 - **UI/UX Design**: Custom Enterprise SaaS Dashboard Design System (Inter & Manrope Typography)
+
+---
+
+## 🌐 Live Cloud Deployment
+
+The application is deployed and live on Render:
+👉 **[https://metroflow-intelligence.onrender.com](https://metroflow-intelligence.onrender.com)**
+
+- **Public Presentation**: Interactive metro network topology SVG, research objectives, 8-stage methodology pipeline, and architecture comparison.
+- **Admin Authentication**: Secure admin login (`admin` / `admin`).
+- **Analytics Platform**: Full dataset preview, real-time model evaluation plots, and quantitative benchmark dashboards.
 
 ---
 
@@ -68,6 +88,8 @@ OriginDestination/
 ├── model/
 │   ├── affn_weights.hdf5           # Pretrained weights for Proposed AFFN (EMGC-GRU)
 │   └── extension_weights.hdf5      # Pretrained weights for Extended AFFN (EMGC-LSTM)
+├── Dockerfile                      # Production Docker container definition
+├── .dockerignore                   # Docker build ignore rules
 ├── db.sqlite3                      # SQLite database
 ├── manage.py                       # Django CLI manager
 ├── requirements.txt                # Python package dependencies
@@ -77,7 +99,7 @@ OriginDestination/
 
 ---
 
-## 🚀 Quick Start Guide
+## 🚀 Local Quick Start Guide
 
 ### Prerequisites
 - Python 3.7 (Recommended for TensorFlow 1.14 / Keras 2.3 compatibility)
@@ -126,5 +148,4 @@ Final Year B.Tech CSE (AI & ML) Project Demonstration
 ---
 
 ## 📜 License
-This project is developed for academic evaluation, research demonstrations, and engineering capstone defense. All rights reserved.
-
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
