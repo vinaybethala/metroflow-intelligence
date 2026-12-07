@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Experiment History &amp; Background Jobs — MetroFlow Intelligence{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-trail">
+  <a href="{% url 'AdminScreen' %}">MetroFlow</a>
+  <span class="breadcrumb-separator">/</span>
+  <span class="breadcrumb-current">Experiment History</span>
+</div>
+
+<div class="page-header-row">
+  <div>
+    <h1 class="page-headline">Experiment History &amp; Controlled Training Jobs</h1>
+    <p class="page-subheadline">
+      Multi-seed audit trail, software/hardware reproducibility metadata, cache validation, and asynchronous job management.
+    </p>
+  </div>
+</div>
+
+<!-- Background Job Controller -->
+<div class="metro-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Controlled Offline / Background Job Runner</div>
+      <div class="card-subtitle">Prevents duplicate concurrent training jobs; ordinary page navigation never blocks or retrains</div>
+    </div>
+    <span class="badge-tag {% if job_status.status == 'running' %}primary{% elif job_status.status == 'completed' %}success{% elif job_status.status == 'failed' %}danger{% else %}info{% endif %}" id="jobStatusBadge">
+      {{ job_status.status|upper }} ({{ job_status.progress_pct|default:0 }}%)
+    </span>
+  </div>
+  <div class="card-body">
+    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;" id="jobStageText">
+      <strong>Stage:</strong> {{ job_status.stage|default:"Ready" }}
+      {% if job_status.error %}<br><span style="color:#EF4444;">Error: {{ job_status.error }}</span>{% endif %}
+    </p>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="startJob('validate')">Validate Dataset</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="startJob('tuning')">Run Val Tuning</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="startJob('benchmark')">Run Full 5-Seed Benchmark</button>
+      <button type="button" class="btn btn-teal btn-sm" onclick="startJob('ablation')">Run Ablation Study</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="startJob('reports')">Regenerate Figures</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="cancelJob()" style="color:#EF4444;">Cancel Active Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- Experiment Metadata -->
+{% if metadata %}
+<div class="metro-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Active Verified Experiment Metadata</div>
+      <div class="card-subtitle">ID: {{ metadata.experiment_id }} • Version: {{ metadata.experiment_version }} • Cache Valid: {{ cache_status.valid }}</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="insights-grid" style="margin-top: 0;">
+      <div class="insight-card insight-card-blue">
+        <div class="insight-title"><span>Dataset &amp; Split Fingerprints</span></div>
+        <div class="insight-text">
+          SHA-256: <code>{{ metadata.dataset_sha256|slice:":20" }}...</code><br>
+          Config Hash: <code>{{ metadata.config_fingerprint }}</code><br>
+          Lookback: <strong>{{ metadata.lookback_hours }}h</strong> | Horizon: <strong>{{ metadata.forecast_horizon_hours }}h</strong><br>
+          Seeds: <code>{{ metadata.random_seeds }}</code>
+        </div>
+      </div>
+      <div class="insight-card insight-card-teal">
+        <div class="insight-title"><span>Aligned Sample Counts</span></div>
+        <div class="insight-text">
+          Train: <strong>{{ metadata.aligned_sample_counts.train }}</strong><br>
+          Validation: <strong>{{ metadata.aligned_sample_counts.val }}</strong><br>
+          Test: <strong>{{ metadata.aligned_sample_counts.test }}</strong>
+        </div>
+      </div>
+      <div class="insight-card insight-card-purple">
+        <div class="insight-title"><span>Software Environment</span></div>
+        <div class="insight-text">
+          Python: <strong>{{ metadata.software_versions.python }}</strong><br>
+          TensorFlow: <strong>{{ metadata.software_versions.tensorflow }}</strong> | Keras: <strong>{{ metadata.software_versions.keras }}</strong><br>
+          Scikit-Learn: <strong>{{ metadata.software_versions.scikit_learn }}</strong> | XGBoost: <strong>{{ metadata.software_versions.xgboost }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Per-Seed Results Table -->
+<div class="metro-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Individual Experiment Runs (All Models × All Seeds)</div>
+      <div class="card-subtitle">Complete raw per-seed record backing the aggregated mean ± std tables</div>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="metro-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Seed</th>
+          <th>Val RMSE</th>
+          <th>Test RMSE</th>
+          <th>Test MAE</th>
+          <th>MAPE (%)</th>
+          <th>WAPE (%)</th>
+          <th>R²</th>
+          <th>Epochs</th>
+          <th>Train (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in per_seed_rows %}
+          <tr>
+            <td><strong>{{ r.display_name }}</strong></td>
+            <td>{{ r.seed }}</td>
+            <td>{{ r.val_rmse }}</td>
+            <td><strong>{{ r.rmse }}</strong></td>
+            <td>{{ r.mae }}</td>
+            <td>{{ r.mape }}%</td>
+            <td>{{ r.wape }}%</td>
+            <td>{{ r.r2 }}</td>
+            <td>{{ r.epochs_ran }}</td>
+            <td>{{ r.train_time_sec }}s</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="10" style="text-align:center; padding: 24px;">No per-seed experiment logs available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function startJob(jobType) {
+    fetch('{% url "api_job_start" %}', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}'},
+      body: 'job_type=' + encodeURIComponent(jobType)
+    }).then(r => r.json()).then(d => {
+      if (d.started) {
+        pollStatus();
+      } else {
+        alert(d.reason || 'Could not start job.');
+      }
+    });
+  }
+  function cancelJob() {
+    fetch('{% url "api_job_cancel" %}', {
+      method: 'POST',
+      headers: {'X-CSRFToken': '{{ csrf_token }}'}
+    }).then(r => r.json()).then(() => pollStatus());
+  }
+  function pollStatus() {
+    fetch('{% url "api_job_status" %}').then(r => r.json()).then(s => {
+      document.getElementById('jobStatusBadge').textContent = (s.status || 'idle').toUpperCase() + ' (' + (s.progress_pct || 0) + '%)';
+      document.getElementById('jobStageText').innerHTML = '<strong>Stage:</strong> ' + (s.stage || 'Ready');
+      if (s.status === 'running') {
+        setTimeout(pollStatus, 3000);
+      }
+    });
+  }
+</script>
+{% endblock %}

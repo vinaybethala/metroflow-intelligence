@@ -1,0 +1,21 @@
+rnn_type,experiment_code,configuration,seed,rmse,mae,wape,r2,param_count,train_time_sec
+GRU,Exp A,Historical Flow Only,42,295.6182,207.439,6.3579,0.977341,17985,22.571
+GRU,Exp A,Historical Flow Only,123,297.4814,208.5013,6.3905,0.977054,17985,21.945
+GRU,Exp B,Historical Flow + Temporal/Calendar,42,288.7825,202.0493,6.1927,0.978377,19969,23.488
+GRU,Exp B,Historical Flow + Temporal/Calendar,123,278.1963,198.5465,6.0854,0.979933,19969,37.213
+GRU,Exp C,Historical Flow + Weather,42,383.3226,279.8924,8.5786,0.961902,23617,29.854
+GRU,Exp C,Historical Flow + Weather,123,364.6546,267.8628,8.2099,0.965522,23617,29.307
+GRU,Exp D,Flow + Temporal + Weather (Concat),42,340.5357,249.2333,7.6389,0.969932,25601,41.328
+GRU,Exp D,Flow + Temporal + Weather (Concat),123,322.1563,233.0827,7.1439,0.97309,25601,22.795
+GRU,Exp E,Flow + Temporal + Weather (AFFN Fusion),42,339.0165,235.5123,7.2183,0.9702,56546,62.942
+GRU,Exp E,Flow + Temporal + Weather (AFFN Fusion),123,332.1755,231.9811,7.1101,0.97139,56546,46.09
+LSTM,Exp A,Historical Flow Only,42,300.1998,213.4085,6.5409,0.976633,22273,37.687
+LSTM,Exp A,Historical Flow Only,123,286.7294,198.2657,6.0767,0.978683,22273,35.839
+LSTM,Exp B,Historical Flow + Temporal/Calendar,42,278.7853,192.0717,5.8869,0.979848,24641,32.12
+LSTM,Exp B,Historical Flow + Temporal/Calendar,123,276.1776,190.5051,5.8389,0.980223,24641,28.469
+LSTM,Exp C,Historical Flow + Weather,42,386.5249,283.0621,8.6757,0.961262,29249,36.239
+LSTM,Exp C,Historical Flow + Weather,123,353.2473,253.0748,7.7566,0.967645,29249,34.877
+LSTM,Exp D,Flow + Temporal + Weather (Concat),42,373.1133,269.2312,8.2518,0.963904,31617,30.133
+LSTM,Exp D,Flow + Temporal + Weather (Concat),123,372.0997,271.1519,8.3107,0.9641,31617,24.335
+LSTM,Exp E,Flow + Temporal + Weather (AFFN Fusion),42,353.4895,241.21,7.393,0.967601,63586,50.85
+LSTM,Exp E,Flow + Temporal + Weather (AFFN Fusion),123,339.2692,234.2931,7.181,0.970155,63586,47.634

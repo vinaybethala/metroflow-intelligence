@@ -1,0 +1,102 @@
+{
+  "file_path": "C:\\Users\\BETHALA VINAY\\OneDrive\\Desktop\\3\\OriginDestination\\Dataset\\passenger_flow.csv",
+  "file_name": "passenger_flow.csv",
+  "file_size_bytes": 2693075,
+  "sha256": "04d150c80677520c693b8fd9c876b3c32bdff41199d2531b61a0b12ab7b8e74a",
+  "raw_row_count": 33750,
+  "raw_column_count": 15,
+  "columns": [
+    "date_time",
+    "is_holiday",
+    "air_pollution_index",
+    "humidity",
+    "wind_speed",
+    "wind_direction",
+    "visibility_in_miles",
+    "dew_point",
+    "temperature",
+    "rain_p_h",
+    "snow_p_h",
+    "clouds_all",
+    "weather_type",
+    "weather_description",
+    "passenger_flow"
+  ],
+  "dtypes": {
+    "date_time": "str",
+    "is_holiday": "str",
+    "air_pollution_index": "int64",
+    "humidity": "int64",
+    "wind_speed": "int64",
+    "wind_direction": "int64",
+    "visibility_in_miles": "int64",
+    "dew_point": "int64",
+    "temperature": "float64",
+    "rain_p_h": "float64",
+    "snow_p_h": "float64",
+    "clouds_all": "int64",
+    "weather_type": "str",
+    "weather_description": "str",
+    "passenger_flow": "int64"
+  },
+  "missing_values_by_column": {
+    "date_time": 0,
+    "is_holiday": 33707,
+    "air_pollution_index": 0,
+    "humidity": 0,
+    "wind_speed": 0,
+    "wind_direction": 0,
+    "visibility_in_miles": 0,
+    "dew_point": 0,
+    "temperature": 0,
+    "rain_p_h": 0,
+    "snow_p_h": 0,
+    "clouds_all": 0,
+    "weather_type": 0,
+    "weather_description": 0,
+    "passenger_flow": 0
+  },
+  "exact_duplicate_rows": 0,
+  "duplicate_timestamp_rows": 5161,
+  "unique_timestamp_count": 28589,
+  "duplicate_timestamp_target_conflicts": 0,
+  "invalid_datetime_count": 0,
+  "is_chronological_raw": true,
+  "time_range_start": "2012-10-02 09:00:00",
+  "time_range_end": "2017-05-17 23:00:00",
+  "median_step_hours": 1.0,
+  "gaps_gt_1h_count": 2564,
+  "gaps_gt_24h_count": 12,
+  "max_gap_hours": 7387.0,
+  "identical_column_pairs": [
+    [
+      "visibility_in_miles",
+      "dew_point"
+    ]
+  ],
+  "anomalies": {
+    "temperature_below_150K": 10,
+    "rain_p_h_above_200": 1,
+    "passenger_flow_zero_count": 2,
+    "passenger_flow_negative_count": 0
+  },
+  "target_stats": {
+    "column": "passenger_flow",
+    "count": 33750,
+    "mean": 3240.1182,
+    "std": 1991.4873,
+    "min": 0.0,
+    "q05": 335.0,
+    "q25": 1165.25,
+    "median": 3335.0,
+    "q75": 4926.0,
+    "q95": 6193.549999999999,
+    "max": 7280.0
+  },
+  "od_station_verification": {
+    "od_columns_found": [],
+    "supports_station_level_od_forecasting": false,
+    "forecasting_task_classification": "Aggregate Network Hourly Passenger-Flow Forecasting (Single-Series)",
+    "provenance_note": "Schema matches the public hourly traffic/passenger-flow meteorological benchmark (15 columns, Oct 2012 - May 2017, Kelvin temperature, no station IDs or OD adjacency matrices)."
+  }
+}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Research Export — MetroFlow Intelligence{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-trail">
+  <a href="{% url 'AdminScreen' %}">MetroFlow</a>
+  <span class="breadcrumb-separator">/</span>
+  <span class="breadcrumb-current">Research Export</span>
+</div>
+
+<div class="page-header-row">
+  <div>
+    <h1 class="page-headline">Research Publication Artifacts &amp; Data Exports</h1>
+    <p class="page-subheadline">
+      Download verified CSV/JSON tables, experiment metadata, aligned test predictions, and publication-quality PNG/SVG figures.
+    </p>
+  </div>
+</div>
+
+<div class="metro-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Structured Experimental Datasets &amp; Summaries</div>
+      <div class="card-subtitle">All exports originate directly from the active verified experiment run ({{ metadata.experiment_id|default:"Pending" }})</div>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="metro-table">
+      <thead>
+        <tr><th>Artifact Filename</th><th>Size</th><th>Download</th></tr>
+      </thead>
+      <tbody>
+        {% for f in export_files %}
+          <tr>
+            <td><code>{{ f.name }}</code></td>
+            <td>{{ f.size_kb }} KB</td>
+            <td>
+              <a href="{% url 'download_export' f.name %}" class="btn btn-primary btn-sm">Download</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" style="text-align:center; padding: 24px;">No export artifacts generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="metro-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Publication-Quality Research Figures (PNG &amp; SVG)</div>
+      <div class="card-subtitle">High-resolution raster (220 DPI PNG) and vector (SVG) plots generated from saved predictions</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;">
+      {% for fig in figure_files %}
+        <a href="{% url 'download_export' fig %}" class="btn btn-secondary btn-sm" style="justify-content: space-between;">
+          <span>{{ fig }}</span>
+          <span>↓</span>
+        </a>
+      {% empty %}
+        <span style="color: var(--text-secondary);">No figures generated yet.</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

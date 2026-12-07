@@ -12,18 +12,10 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body class="admin-body">
-
-  <!-- =========================================================================
-       AUTHENTICATED APPLICATION SHELL (Part 4 Requirement)
-       Strict 2-Column Grid Layout:
-       Col 1: .admin-sidebar (Fixed 260px, Midnight Navy #101B32)
-       Col 2: .admin-main (Flexible 1fr, Fluid Header & Content)
-       ========================================================================= -->
   <div class="admin-shell">
 
     <!-- Column 1: Dark Navy Sidebar Navigation -->
     <aside class="admin-sidebar" id="adminSidebar">
-      <!-- Brand Area -->
       <div class="sidebar-brand-box">
         <a href="{% url 'AdminScreen' %}" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
           <div class="brand-icon-box" style="width: 36px; height: 36px;">
@@ -44,9 +36,7 @@
         </a>
       </div>
 
-      <!-- Navigation Links -->
       <ul class="sidebar-nav-list">
-        <!-- 1. Dashboard -->
         <li class="sidebar-nav-item">
           <a href="{% url 'AdminScreen' %}" class="sidebar-link {% if active_page == 'dashboard' %}active{% endif %}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -59,7 +49,6 @@
           </a>
         </li>
 
-        <!-- 2. Dataset Management -->
         <li class="sidebar-nav-item">
           <a href="{% url 'LoadDataset' %}" class="sidebar-link {% if active_page == 'dataset' %}active{% endif %}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -71,12 +60,10 @@
           </a>
         </li>
 
-        <!-- Section Label -->
-        <li style="padding: 14px 14px 6px; font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.8px;">
-          Forecasting Models
+        <li style="padding: 12px 14px 4px; font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.8px;">
+          Primary Models
         </li>
 
-        <!-- 3. Existing Model - MLP -->
         <li class="sidebar-nav-item">
           <a href="{% url 'TrainMLP' %}" class="sidebar-link {% if active_page == 'mlp' %}active{% endif %}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -86,11 +73,10 @@
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
             </svg>
-            <span>3. Existing Model – MLP</span>
+            <span>3. Existing MLP</span>
           </a>
         </li>
 
-        <!-- 4. Proposed Model - AFFN (EMGC-GRU) -->
         <li class="sidebar-nav-item">
           <a href="{% url 'TrainAFFN' %}" class="sidebar-link {% if active_page == 'affn_gru' %}active{% endif %}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -100,11 +86,10 @@
               <circle cx="17" cy="12" r="2"></circle>
               <path d="M9 13l2-3 3 2"></path>
             </svg>
-            <span>4. Proposed AFFN (GRU)</span>
+            <span>4. Proposed AFFN-GRU</span>
           </a>
         </li>
 
-        <!-- 5. Extended Model - AFFN (EMGC-LSTM) -->
         <li class="sidebar-nav-item">
           <a href="{% url 'TrainLSTM' %}" class="sidebar-link {% if active_page == 'affn_lstm' %}active{% endif %}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -112,16 +97,14 @@
               <polyline points="2 17 12 22 22 17"></polyline>
               <polyline points="2 12 12 17 22 12"></polyline>
             </svg>
-            <span>5. Extended AFFN (LSTM)</span>
+            <span>5. Extended AFFN-LSTM</span>
           </a>
         </li>
 
-        <!-- Section Label -->
-        <li style="padding: 14px 14px 6px; font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.8px;">
-          Benchmarking
+        <li style="padding: 12px 14px 4px; font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.8px;">
+          Research &amp; Evaluation
         </li>
 
-        <!-- 6. Model Comparison -->
         <li class="sidebar-nav-item">
           <a href="{% url 'Graphs' %}" class="sidebar-link {% if active_page == 'comparison' %}active{% endif %}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -134,26 +117,64 @@
           </a>
         </li>
 
-        <!-- 7. Logout -->
-        <li class="sidebar-nav-item" style="margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px;">
+        <li class="sidebar-nav-item">
+          <a href="{% url 'benchmarks' %}" class="sidebar-link {% if active_page == 'benchmarks' %}active{% endif %}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>7. Advanced Benchmarks</span>
+          </a>
+        </li>
+
+        <li class="sidebar-nav-item">
+          <a href="{% url 'ablation' %}" class="sidebar-link {% if active_page == 'ablation' %}active{% endif %}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M3 9h18M9 21V9"></path>
+            </svg>
+            <span>8. Ablation Study</span>
+          </a>
+        </li>
+
+        <li class="sidebar-nav-item">
+          <a href="{% url 'experiments' %}" class="sidebar-link {% if active_page == 'experiments' %}active{% endif %}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>9. Experiment History</span>
+          </a>
+        </li>
+
+        <li class="sidebar-nav-item">
+          <a href="{% url 'export' %}" class="sidebar-link {% if active_page == 'export' %}active{% endif %}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>10. Research Export</span>
+          </a>
+        </li>
+
+        <li class="sidebar-nav-item" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px;">
           <a href="{% url 'Logout' %}" class="sidebar-link" style="color: #F87171;">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
-            <span>7. Logout</span>
+            <span>Logout</span>
           </a>
         </li>
       </ul>
 
-      <!-- User Profile in Sidebar Footer -->
       <div class="sidebar-footer-box">
         <div class="user-badge-row">
           <div class="user-avatar-circle">AD</div>
           <div class="user-text-info">
             <span class="user-display-name">Project Admin</span>
-            <span class="user-display-role">B.Tech AI & ML Evaluator</span>
+            <span class="user-display-role">B.Tech AI &amp; ML Evaluator</span>
           </div>
         </div>
       </div>
@@ -161,10 +182,8 @@
 
     <!-- Column 2: Main Application Area -->
     <div class="admin-main">
-      <!-- Refined Top Header -->
       <header class="admin-header">
         <div class="admin-header-left">
-          <!-- Mobile Sidebar Toggle -->
           <button class="mobile-toggle-btn" id="sidebarToggleBtn" onclick="toggleMobileSidebar()" style="display: none; background: none; border: none; cursor: pointer; color: var(--navy-midnight); padding: 4px;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -172,25 +191,21 @@
               <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
           </button>
-
           <div>
             <div class="admin-header-title">
-              {% block header_title %}Adaptive Feature Fusion Networks for Origin-Destination Passenger Flow Prediction{% endblock %}
+              {% block header_title %}Adaptive Feature Fusion Networks for Metro Passenger Flow Forecasting{% endblock %}
             </div>
             <div class="admin-header-sub">
-              METROFLOW INTELLIGENCE — FINAL YEAR B.TECH CSE (AI & ML) DEMONSTRATION
+              METROFLOW INTELLIGENCE — EXP: {{ experiment_id|default:"PENDING" }}{% if evaluated_utc %} • {{ evaluated_utc }} UTC{% endif %}
             </div>
           </div>
         </div>
 
         <div class="admin-header-right">
-          <!-- Dataset Status Badge -->
-          <div class="status-pill success">
+          <div class="status-pill {{ pipeline_badge.css|default:'warning' }}">
             <span class="status-dot"></span>
-            <span>Verified Pipeline</span>
+            <span>{{ pipeline_badge.label|default:"Evaluation Pending" }}</span>
           </div>
-
-          <!-- Quick Return to Homepage -->
           <a href="{% url 'index' %}" class="btn btn-secondary btn-sm" title="View Public Project Presentation">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -200,12 +215,17 @@
         </div>
       </header>
 
-      <!-- Main Content Block -->
       <main class="admin-content">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="metro-alert {% if message.tags == 'error' %}danger{% else %}success{% endif %}" style="margin-bottom: 18px;">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
         {% block content %}{% endblock %}
       </main>
     </div>
-
   </div>
 
   <script>
@@ -214,7 +234,6 @@
       sidebar.classList.toggle("mobile-open");
     }
   </script>
-
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
