@@ -20,7 +20,7 @@
     </p>
   </div>
   <div class="page-actions">
-    <a href="{% url 'Graphs' %}" class="btn btn-secondary" onclick="showBenchmarkLoading()">
+    <a href="?re_evaluate=1" class="btn btn-secondary" id="reEvalAllBtn" onclick="showBenchmarkLoading()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="23 4 23 10 17 10"></polyline>
         <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -30,6 +30,13 @@
     <a href="{% url 'AdminScreen' %}" class="btn btn-primary">
       <span>Dashboard Overview</span>
     </a>
+  </div>
+</div>
+
+<div id="benchmarkLoadingBanner" style="display: none; margin-bottom: 20px;">
+  <div class="metro-alert info">
+    <span class="loading-spinner" style="border-top-color: #2563EB;"></span>
+    <span>Re-evaluating all models across 1,000 holdout observations... Please wait.</span>
   </div>
 </div>
 
@@ -363,7 +370,13 @@
 {% block extra_scripts %}
 <script>
   function showBenchmarkLoading() {
-    alert("Re-evaluating all models across 1,000 holdout observations. Please wait...");
+    const banner = document.getElementById('benchmarkLoadingBanner');
+    const btn = document.getElementById('reEvalAllBtn');
+    if (banner) banner.style.display = 'block';
+    if (btn) {
+      btn.classList.add('disabled');
+      btn.innerHTML = '<span class="loading-spinner" style="border-top-color: #172033;"></span> <span>Re-evaluating...</span>';
+    }
   }
 </script>
 {% endblock %}

@@ -23,9 +23,17 @@
     <a href="{% url 'AdminScreen' %}" class="btn btn-secondary">
       <span>Dashboard</span>
     </a>
-    <a href="{% url 'TrainMLP' %}" class="btn btn-primary">
+    <a href="{% url 'TrainMLP' %}" class="btn btn-primary" id="proceedEvalBtn" onclick="showProceedEvalLoading()">
       <span>Proceed to Model Evaluation →</span>
     </a>
+  </div>
+</div>
+
+<!-- Loading Banner (Triggered when navigating to model evaluation) -->
+<div id="datasetEvalLoadingBanner" style="display: none; margin-bottom: 20px;">
+  <div class="metro-alert info">
+    <span class="loading-spinner" style="border-top-color: #2563EB;"></span>
+    <span>Preparing model evaluation &amp; generating forecasting metrics... Please wait a moment.</span>
   </div>
 </div>
 
@@ -58,7 +66,7 @@
         </svg>
       </div>
     </div>
-    <div class="stat-value" style="font-size: 18px; word-break: break-all;">{{ dataset_filename }}</div>
+    <div class="stat-value" style="font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ dataset_filename }}">{{ dataset_filename }}</div>
     <div class="stat-delta">
       <span class="badge-tag success">Verified CSV</span>
       <span>Size: {{ file_size_str }}</span>
@@ -103,7 +111,7 @@
 
   <div class="stat-card">
     <div class="stat-card-top">
-      <span class="stat-label">Data Quality Status</span>
+      <span class="stat-label">Data Quality</span>
       <div class="stat-icon-wrapper stat-icon-green">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="20 6 9 17 4 12"></polyline>
@@ -431,5 +439,15 @@
 
   // Initial table render
   renderTablePage();
+
+  function showProceedEvalLoading() {
+    const banner = document.getElementById('datasetEvalLoadingBanner');
+    const btn = document.getElementById('proceedEvalBtn');
+    if (banner) banner.style.display = 'block';
+    if (btn) {
+      btn.classList.add('disabled');
+      btn.innerHTML = '<span class="loading-spinner"></span> <span>Evaluating MLP...</span>';
+    }
+  }
 </script>
 {% endblock %}

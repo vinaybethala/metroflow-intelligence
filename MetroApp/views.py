@@ -2,6 +2,7 @@ import os
 import sys
 import io
 import base64
+import threading
 from math import sqrt
 import numpy as np
 import pandas as pd
@@ -41,6 +42,8 @@ def login_required_custom(view_func):
 _tf_graph = tf.get_default_graph()
 _tf_sess = tf.Session(graph=_tf_graph)
 K.set_session(_tf_sess)
+_eval_lock = threading.RLock()
+_warmup_active = False
 
 # --------------------------------------------------------------------------
 # Global Pipeline State & Cache
@@ -62,6 +65,7 @@ PIPELINE_STATE = {
     'scaler_y': None,
     'feature_names': [],
     'model_results': {},
+    'comparison_charts': None,
     'active_models': {
         'mlp': None,
         'affn_gru': None,
@@ -158,11 +162,18 @@ def load_and_preprocess_dataset(filepath=None, sample_limit=5000, force_reload=F
     if not force_reload and PIPELINE_STATE['X_train'] is not None and PIPELINE_STATE['dataset_path'] == filepath:
         return PIPELINE_STATE
 
-    if not os.path.exists(filepath):
-        # Fallback to default
-        filepath = DEFAULT_DATASET_PATH
+    with _eval_lock:
+        if not force_reload and PIPELINE_STATE['X_train'] is not None and PIPELINE_STATE['dataset_path'] == filepath:
+            return PIPELINE_STATE
 
-    PIPELINE_STATE['dataset_path'] = filepath
+        if not os.path.exists(filepath):
+            # Fallback to default
+            filepath = DEFAULT_DATASET_PATH
+
+        PIPELINE_STATE['dataset_path'] = filepath
+        PIPELINE_STATE['model_results'] = {}
+        PIPELINE_STATE['comparison_charts'] = None
+        PIPELINE_STATE['active_models']['mlp'] = None
 
     # File size string
     try:
@@ -403,102 +414,170 @@ def render_comparison_metric_charts(results_dict):
 # --------------------------------------------------------------------------
 # Machine Learning Model Runners
 # --------------------------------------------------------------------------
-def evaluate_mlp():
-    """Runs evaluation on Baseline MLP Regressor"""
-    state = load_and_preprocess_dataset()
-    X_train_flat = np.reshape(state['X_train'], (state['X_train'].shape[0], -1))
-    X_test_flat = np.reshape(state['X_test'], (state['X_test'].shape[0], -1))
+def evaluate_mlp(force=False):
+    """Runs evaluation on Baseline MLP Regressor (cached per active dataset)"""
+    with _eval_lock:
+        state = load_and_preprocess_dataset()
+        if not force and 'Existing MLP' in PIPELINE_STATE['model_results']:
+            return PIPELINE_STATE['model_results']['Existing MLP']
 
-    mlp = MLPRegressor(max_iter=100, random_state=42)
-    mlp.fit(X_train_flat, state['y_train'].ravel())
-    pred = mlp.predict(X_test_flat)
+        X_train_flat = np.reshape(state['X_train'], (state['X_train'].shape[0], -1))
+        X_test_flat = np.reshape(state['X_test'], (state['X_test'].shape[0], -1))
 
-    metrics = safe_calculate_metrics(state['y_test'], pred, state['scaler_y'])
-    chart_b64 = render_actual_vs_predicted_chart(metrics['y_true_unscaled'], metrics['y_pred_unscaled'], 'Existing Baseline MLP', line_color='#64748B')
-    metrics['chart_b64'] = chart_b64
-    PIPELINE_STATE['model_results']['Existing MLP'] = metrics
-    return metrics
+        mlp = MLPRegressor(max_iter=100, random_state=42)
+        mlp.fit(X_train_flat, state['y_train'].ravel())
+        pred = mlp.predict(X_test_flat)
+
+        metrics = safe_calculate_metrics(state['y_test'], pred, state['scaler_y'])
+        chart_b64 = render_actual_vs_predicted_chart(metrics['y_true_unscaled'], metrics['y_pred_unscaled'], 'Existing Baseline MLP', line_color='#64748B')
+        metrics['chart_b64'] = chart_b64
+        PIPELINE_STATE['active_models']['mlp'] = mlp
+        PIPELINE_STATE['model_results']['Existing MLP'] = metrics
+        PIPELINE_STATE['comparison_charts'] = None
+        return metrics
 
 
-def evaluate_affn_gru():
+def _get_or_build_affn_gru(input_shape, force_reload_weights=False):
+    """Builds and caches the compiled AFFN (EMGC-GRU) model once to prevent TF graph bloat."""
+    model = PIPELINE_STATE['active_models'].get('affn_gru')
+    weights_path = os.path.join(_BASE_PATH, "model", "affn_weights.hdf5")
+    if model is not None and not force_reload_weights and os.path.exists(weights_path):
+        return model, weights_path
+
+    affn_model = Sequential()
+    affn_model.add(Convolution2D(32, (1, 1), input_shape=input_shape, activation='relu'))
+    affn_model.add(MaxPooling2D(pool_size=(1, 1)))
+    affn_model.add(Convolution2D(32, (1, 1), activation='relu'))
+    affn_model.add(MaxPooling2D(pool_size=(1, 1)))
+    affn_model.add(Flatten())
+    affn_model.add(RepeatVector(2))
+    affn_model.add(Bidirectional(GRU(32, activation='relu')))
+    affn_model.add(Dense(units=256, activation='relu'))
+    affn_model.add(Dense(units=1))
+    affn_model.compile(optimizer='adam', loss='mean_squared_error')
+    if os.path.exists(weights_path):
+        affn_model.load_weights(weights_path)
+        affn_model._make_predict_function()
+        PIPELINE_STATE['active_models']['affn_gru'] = affn_model
+    return affn_model, weights_path
+
+
+def evaluate_affn_gru(force=False):
     """Runs evaluation on Proposed AFFN (EMGC-GRU) Architecture"""
     global _tf_graph, _tf_sess
-    state = load_and_preprocess_dataset()
+    with _eval_lock:
+        state = load_and_preprocess_dataset()
+        if not force and 'Proposed AFFN (EMGC-GRU)' in PIPELINE_STATE['model_results']:
+            return PIPELINE_STATE['model_results']['Proposed AFFN (EMGC-GRU)']
 
-    with _tf_graph.as_default():
-        with _tf_sess.as_default():
-            affn_model = Sequential()
-            affn_model.add(Convolution2D(32, (1, 1), input_shape=(state['X_train'].shape[1], state['X_train'].shape[2], state['X_train'].shape[3]), activation='relu'))
-            affn_model.add(MaxPooling2D(pool_size=(1, 1)))
-            affn_model.add(Convolution2D(32, (1, 1), activation='relu'))
-            affn_model.add(MaxPooling2D(pool_size=(1, 1)))
-            affn_model.add(Flatten())
-            affn_model.add(RepeatVector(2))
-            affn_model.add(Bidirectional(GRU(32, activation='relu')))
-            affn_model.add(Dense(units=256, activation='relu'))
-            affn_model.add(Dense(units=1))
-            affn_model.compile(optimizer='adam', loss='mean_squared_error')
+        input_shape = (state['X_train'].shape[1], state['X_train'].shape[2], state['X_train'].shape[3])
+        with _tf_graph.as_default():
+            with _tf_sess.as_default():
+                affn_model, weights_path = _get_or_build_affn_gru(input_shape)
+                if not os.path.exists(weights_path):
+                    affn_model.fit(state['X_train'], state['y_train'], batch_size=8, epochs=10, validation_data=(state['X_test'], state['y_test']), verbose=0)
+                    affn_model.save_weights(weights_path)
+                    affn_model._make_predict_function()
+                    PIPELINE_STATE['active_models']['affn_gru'] = affn_model
 
-            weights_path = os.path.join(_BASE_PATH, "model", "affn_weights.hdf5")
-            if os.path.exists(weights_path):
-                affn_model.load_weights(weights_path)
-            else:
-                affn_model.fit(state['X_train'], state['y_train'], batch_size=8, epochs=10, validation_data=(state['X_test'], state['y_test']), verbose=0)
-                affn_model.save_weights(weights_path)
+                pred = affn_model.predict(state['X_test'])
 
-            pred = affn_model.predict(state['X_test'])
-
-    metrics = safe_calculate_metrics(state['y_test'], pred, state['scaler_y'])
-    chart_b64 = render_actual_vs_predicted_chart(metrics['y_true_unscaled'], metrics['y_pred_unscaled'], 'Proposed AFFN (EMGC-GRU)', line_color='#2563EB')
-    metrics['chart_b64'] = chart_b64
-    PIPELINE_STATE['model_results']['Proposed AFFN (EMGC-GRU)'] = metrics
-    return metrics
+        metrics = safe_calculate_metrics(state['y_test'], pred, state['scaler_y'])
+        chart_b64 = render_actual_vs_predicted_chart(metrics['y_true_unscaled'], metrics['y_pred_unscaled'], 'Proposed AFFN (EMGC-GRU)', line_color='#2563EB')
+        metrics['chart_b64'] = chart_b64
+        PIPELINE_STATE['model_results']['Proposed AFFN (EMGC-GRU)'] = metrics
+        PIPELINE_STATE['comparison_charts'] = None
+        return metrics
 
 
-def evaluate_affn_lstm():
+def _get_or_build_affn_lstm(input_shape, force_reload_weights=False):
+    """Builds and caches the compiled AFFN (EMGC-LSTM) model once to prevent TF graph bloat."""
+    model = PIPELINE_STATE['active_models'].get('affn_lstm')
+    weights_path = os.path.join(_BASE_PATH, "model", "extension_weights.hdf5")
+    if model is not None and not force_reload_weights and os.path.exists(weights_path):
+        return model, weights_path
+
+    lstm_model = Sequential()
+    lstm_model.add(Convolution2D(32, (1, 1), input_shape=input_shape, activation='relu'))
+    lstm_model.add(MaxPooling2D(pool_size=(1, 1)))
+    lstm_model.add(Convolution2D(32, (1, 1), activation='relu'))
+    lstm_model.add(MaxPooling2D(pool_size=(1, 1)))
+    lstm_model.add(Flatten())
+    lstm_model.add(RepeatVector(2))
+    lstm_model.add(LSTM(64, activation='relu'))
+    lstm_model.add(Dense(units=256, activation='relu'))
+    lstm_model.add(Dense(units=1))
+    lstm_model.compile(optimizer='adam', loss='mean_squared_error')
+    if os.path.exists(weights_path):
+        lstm_model.load_weights(weights_path)
+        lstm_model._make_predict_function()
+        PIPELINE_STATE['active_models']['affn_lstm'] = lstm_model
+    return lstm_model, weights_path
+
+
+def evaluate_affn_lstm(force=False):
     """Runs evaluation on Extended AFFN (EMGC-LSTM) Architecture"""
     global _tf_graph, _tf_sess
-    state = load_and_preprocess_dataset()
+    with _eval_lock:
+        state = load_and_preprocess_dataset()
+        if not force and 'Extended AFFN (EMGC-LSTM)' in PIPELINE_STATE['model_results']:
+            return PIPELINE_STATE['model_results']['Extended AFFN (EMGC-LSTM)']
 
-    with _tf_graph.as_default():
-        with _tf_sess.as_default():
-            lstm_model = Sequential()
-            lstm_model.add(Convolution2D(32, (1, 1), input_shape=(state['X_train'].shape[1], state['X_train'].shape[2], state['X_train'].shape[3]), activation='relu'))
-            lstm_model.add(MaxPooling2D(pool_size=(1, 1)))
-            lstm_model.add(Convolution2D(32, (1, 1), activation='relu'))
-            lstm_model.add(MaxPooling2D(pool_size=(1, 1)))
-            lstm_model.add(Flatten())
-            lstm_model.add(RepeatVector(2))
-            lstm_model.add(LSTM(64, activation='relu'))
-            lstm_model.add(Dense(units=256, activation='relu'))
-            lstm_model.add(Dense(units=1))
-            lstm_model.compile(optimizer='adam', loss='mean_squared_error')
+        input_shape = (state['X_train'].shape[1], state['X_train'].shape[2], state['X_train'].shape[3])
+        with _tf_graph.as_default():
+            with _tf_sess.as_default():
+                lstm_model, weights_path = _get_or_build_affn_lstm(input_shape)
+                if not os.path.exists(weights_path):
+                    lstm_model.fit(state['X_train'], state['y_train'], batch_size=8, epochs=10, validation_data=(state['X_test'], state['y_test']), verbose=0)
+                    lstm_model.save_weights(weights_path)
+                    lstm_model._make_predict_function()
+                    PIPELINE_STATE['active_models']['affn_lstm'] = lstm_model
 
-            weights_path = os.path.join(_BASE_PATH, "model", "extension_weights.hdf5")
-            if os.path.exists(weights_path):
-                lstm_model.load_weights(weights_path)
-            else:
-                lstm_model.fit(state['X_train'], state['y_train'], batch_size=8, epochs=10, validation_data=(state['X_test'], state['y_test']), verbose=0)
-                lstm_model.save_weights(weights_path)
+                pred = lstm_model.predict(state['X_test'])
 
-            pred = lstm_model.predict(state['X_test'])
-
-    metrics = safe_calculate_metrics(state['y_test'], pred, state['scaler_y'])
-    chart_b64 = render_actual_vs_predicted_chart(metrics['y_true_unscaled'], metrics['y_pred_unscaled'], 'Extended AFFN (EMGC-LSTM)', line_color='#0D9488')
-    metrics['chart_b64'] = chart_b64
-    PIPELINE_STATE['model_results']['Extended AFFN (EMGC-LSTM)'] = metrics
-    return metrics
+        metrics = safe_calculate_metrics(state['y_test'], pred, state['scaler_y'])
+        chart_b64 = render_actual_vs_predicted_chart(metrics['y_true_unscaled'], metrics['y_pred_unscaled'], 'Extended AFFN (EMGC-LSTM)', line_color='#0D9488')
+        metrics['chart_b64'] = chart_b64
+        PIPELINE_STATE['model_results']['Extended AFFN (EMGC-LSTM)'] = metrics
+        PIPELINE_STATE['comparison_charts'] = None
+        return metrics
 
 
-def ensure_all_models_evaluated():
+def ensure_all_models_evaluated(force=False):
     """Guarantees that all 3 models are evaluated on the exact same test dataset."""
-    if 'Existing MLP' not in PIPELINE_STATE['model_results']:
-        evaluate_mlp()
-    if 'Proposed AFFN (EMGC-GRU)' not in PIPELINE_STATE['model_results']:
-        evaluate_affn_gru()
-    if 'Extended AFFN (EMGC-LSTM)' not in PIPELINE_STATE['model_results']:
-        evaluate_affn_lstm()
-    return PIPELINE_STATE['model_results']
+    with _eval_lock:
+        if force or 'Existing MLP' not in PIPELINE_STATE['model_results']:
+            evaluate_mlp(force=force)
+        if force or 'Proposed AFFN (EMGC-GRU)' not in PIPELINE_STATE['model_results']:
+            evaluate_affn_gru(force=force)
+        if force or 'Extended AFFN (EMGC-LSTM)' not in PIPELINE_STATE['model_results']:
+            evaluate_affn_lstm(force=force)
+        return PIPELINE_STATE['model_results']
+
+
+def trigger_background_warmup():
+    """Pre-evaluates models asynchronously so model evaluation pages load instantaneously."""
+    global _warmup_active
+    if _warmup_active:
+        return
+    if len(PIPELINE_STATE['model_results']) >= 3 and PIPELINE_STATE.get('comparison_charts') is not None:
+        return
+
+    def _run():
+        global _warmup_active
+        try:
+            results = ensure_all_models_evaluated(force=False)
+            with _eval_lock:
+                if PIPELINE_STATE.get('comparison_charts') is None:
+                    PIPELINE_STATE['comparison_charts'] = render_comparison_metric_charts(results)
+        except Exception:
+            pass
+        finally:
+            _warmup_active = False
+
+    _warmup_active = True
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
 
 
 # --------------------------------------------------------------------------
@@ -532,6 +611,7 @@ def AdminLoginAction(request):
         if username == "admin" and password == "admin":
             request.session['uname'] = username
             request.session['is_authenticated'] = True
+            trigger_background_warmup()
             return redirect('dashboard')
         else:
             context = {
@@ -552,6 +632,7 @@ def Logout(request):
 def AdminScreen(request):
     """Executive Dashboard with pipeline flowchart, dataset metadata, and shortcuts"""
     state = load_and_preprocess_dataset()
+    trigger_background_warmup()
     results = PIPELINE_STATE['model_results']
 
     mlp_metrics = results.get('Existing MLP')
@@ -577,6 +658,7 @@ def AdminScreen(request):
 def LoadDataset(request):
     """Dataset Management page with drag-and-drop upload and paginated table preview"""
     state = load_and_preprocess_dataset()
+    trigger_background_warmup()
     df_raw = state['raw_df']
 
     preview_rows = []
@@ -619,7 +701,7 @@ def LoadDatasetAction(request):
             }
             return render(request, 'LoadDataset.html', context)
 
-        save_dir = "MetroApp/static"
+        save_dir = os.path.join(_BASE_PATH, "MetroApp", "static")
         os.makedirs(save_dir, exist_ok=True)
         dest_path = os.path.join(save_dir, fname)
 
@@ -627,8 +709,9 @@ def LoadDatasetAction(request):
             for chunk in upload_file.chunks():
                 f.write(chunk)
 
-        # Reload pipeline with newly uploaded dataset
+        # Reload pipeline with newly uploaded dataset and pre-warm evaluations
         load_and_preprocess_dataset(filepath=dest_path, force_reload=True)
+        trigger_background_warmup()
 
         context = {
             'data': f"Dataset '{fname}' successfully loaded and verified! Preprocessing and feature encoding completed.",
@@ -645,7 +728,8 @@ def LoadDatasetAction(request):
 def TrainMLP(request):
     """Evaluates Baseline MLP Regressor and renders dedicated Model Page"""
     global rmse, maps
-    metrics = evaluate_mlp()
+    force = request.GET.get('re_evaluate') == '1'
+    metrics = evaluate_mlp(force=force)
 
     # Sync legacy lists for backward compatibility
     if metrics['rmse'] not in rmse:
@@ -693,7 +777,8 @@ def TrainMLP(request):
 def TrainAFFN(request):
     """Evaluates Proposed AFFN (EMGC-GRU) and renders dedicated Model Page"""
     global rmse, maps
-    metrics = evaluate_affn_gru()
+    force = request.GET.get('re_evaluate') == '1'
+    metrics = evaluate_affn_gru(force=force)
 
     if metrics['rmse'] not in rmse:
         rmse.append(metrics['rmse'])
@@ -744,7 +829,8 @@ def TrainAFFN(request):
 def TrainLSTM(request):
     """Evaluates Extended AFFN (EMGC-LSTM) and renders dedicated Model Page"""
     global rmse, maps, test_data, predict_data
-    metrics = evaluate_affn_lstm()
+    force = request.GET.get('re_evaluate') == '1'
+    metrics = evaluate_affn_lstm(force=force)
 
     if metrics['rmse'] not in rmse:
         rmse.append(metrics['rmse'])
@@ -806,7 +892,8 @@ def Graphs(request):
     global rmse, maps, test_data, predict_data
 
     # Guarantee all 3 models are evaluated deterministically
-    results = ensure_all_models_evaluated()
+    force = request.GET.get('re_evaluate') == '1'
+    results = ensure_all_models_evaluated(force=force)
 
     # Re-sync legacy globals safely
     rmse = [
@@ -822,8 +909,11 @@ def Graphs(request):
     test_data = results['Extended AFFN (EMGC-LSTM)']['y_true_unscaled']
     predict_data = results['Extended AFFN (EMGC-LSTM)']['y_pred_unscaled']
 
-    # Generate charts safely
-    rmse_chart_b64, mape_chart_b64, combined_chart_b64 = render_comparison_metric_charts(results)
+    # Generate or retrieve cached charts safely
+    with _eval_lock:
+        if force or PIPELINE_STATE.get('comparison_charts') is None:
+            PIPELINE_STATE['comparison_charts'] = render_comparison_metric_charts(results)
+        rmse_chart_b64, mape_chart_b64, combined_chart_b64 = PIPELINE_STATE['comparison_charts']
 
     # Compute factual percentage improvements from actual numbers
     mlp_rmse = results['Existing MLP']['rmse']
