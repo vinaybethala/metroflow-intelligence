@@ -18,30 +18,14 @@ urlpatterns = [
     path('LoadDatasetAction', views.LoadDatasetAction, name="LoadDatasetAction"),
     path('dataset', views.LoadDataset, name="dataset"),
 
-    # Primary Prediction Model Pages
+    # Prediction Model Workflows
     path('TrainMLP', views.TrainMLP, name="TrainMLP"),
     path('TrainAFFN', views.TrainAFFN, name="TrainAFFN"),
     path('TrainLSTM', views.TrainLSTM, name="TrainLSTM"),
 
-    # Benchmark, Ablation, History, & Export Pages
+    # Benchmark & Performance Comparison
     path('Graphs', views.Graphs, name="Graphs"),
     path('comparison', views.Graphs, name="comparison"),
-    path('benchmarks', views.AdvancedBenchmarks, name="benchmarks"),
-    path('ablation', views.AblationStudy, name="ablation"),
-    path('experiments', views.ExperimentHistory, name="experiments"),
-    path('export', views.ResearchExport, name="export"),
-    path('export/download/<str:filename>', views.download_export, name="download_export"),
-
-    # Cached Research Figures
-    path('figures/<str:filename>', views.serve_figure, name="serve_figure"),
-
-    # JSON APIs & Controlled Background Jobs
-    path('api/health', views.api_health, name="api_health"),
-    path('api/results', views.api_results, name="api_results"),
-    path('api/predict', views.api_predict, name="api_predict"),
-    path('api/jobs/status', views.api_job_status, name="api_job_status"),
-    path('api/jobs/start', views.api_job_start, name="api_job_start"),
-    path('api/jobs/cancel', views.api_job_cancel, name="api_job_cancel"),
 
     # Legacy routes
     path('Aboutus.html', views.Aboutus, name="Aboutus"),

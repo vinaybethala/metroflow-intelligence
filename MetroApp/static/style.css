@@ -279,12 +279,6 @@ button, input, select, textarea {
   color: #3730A3;
 }
 
-.status-pill.warning {
-  background-color: #FFFBEB;
-  border-color: #FDE68A;
-  color: #B45309;
-}
-
 .status-dot {
   width: 6px;
   height: 6px;

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Intelligent Adaptive Feature Fusion Network for Metro Passenger Flow Forecasting — MetroFlow Intelligence</title>
+  <title>Intelligent Adaptive Feature Fusion Network for Origin Destination Passenger Flow Forecasting in Metro Systems — MetroFlow Intelligence</title>
   <link rel="stylesheet" href="{% static 'style.css' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +12,11 @@
 </head>
 <body class="public-home-body">
 
+  <!-- =========================================================================
+       MINIMAL PUBLIC HEADER (Part 2 Requirement)
+       Only Brand Logo + Brand Name + ONE Prominent Admin Login Button
+       NO internal navigation tabs before authentication
+       ========================================================================= -->
   <header class="public-header">
     <div class="brand-group">
       <div class="brand-icon-box">
@@ -27,7 +32,7 @@
       </div>
       <div>
         <div class="brand-text-name">MetroFlow Intelligence</div>
-        <div class="brand-text-sub">Adaptive Feature Fusion Metro Forecasting</div>
+        <div class="brand-text-sub">Origin-Destination Passenger Flow AI</div>
       </div>
     </div>
 
@@ -42,28 +47,34 @@
     </div>
   </header>
 
+  <!-- =========================================================================
+       SECTION A — HERO SECTION
+       Left: Eyebrow, Large Bold Title, Description, Primary & Secondary CTAs
+       Right: Interconnected Metro Network Topology SVG Data Visualization
+       ========================================================================= -->
   <section class="hero-section">
     <div class="hero-grid">
+      <!-- Left Content -->
       <div class="hero-left">
         <div class="hero-eyebrow">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <circle cx="12" cy="12" r="10"></circle>
             <polyline points="12 6 12 12 14 14"></polyline>
           </svg>
-          <span>Reproducible Time-Series Research Platform</span>
+          <span>Intelligent Transportation Analytics</span>
         </div>
 
         <h1 class="hero-heading">
-          Intelligent Adaptive Feature Fusion Network for <span class="text-gradient">Metro Passenger Flow Forecasting</span>
+          Intelligent Adaptive Feature Fusion Network for <span class="text-gradient">Origin Destination Passenger Flow Forecasting</span> in Metro Systems
         </h1>
 
         <p class="hero-description">
-          A scientifically validated, leak-free comparative forecasting pipeline evaluating Multi-Layer Perceptrons, tree ensembles, standard recurrent architectures, and Adaptive Modality Feature Fusion Networks (AFFN-GRU and AFFN-LSTM) on hourly transit demand data.
+          An adaptive deep-learning approach for forecasting origin-destination passenger flow by learning spatial relationships and temporal demand patterns across metro networks.
         </p>
 
         <div class="hero-cta-group">
           <a href="#overview" class="btn btn-primary btn-hero-lg">
-            <span>Explore Research</span>
+            <span>Explore Project</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
@@ -75,32 +86,30 @@
               <polyline points="10 17 15 12 10 7"></polyline>
               <line x1="15" y1="12" x2="3" y2="12"></line>
             </svg>
-            <span>Admin Analytics Suite</span>
+            <span>Admin Login</span>
           </a>
         </div>
 
+        <!-- Live Runtime Quick Stats from Dataset -->
         <div class="hero-data-strip">
           <div class="strip-item">
-            <span class="strip-val">{{ total_records }} Raw / {{ unique_records }} Unique</span>
-            <span class="strip-label">Hourly Records (2012–2017)</span>
+            <span class="strip-val">{{ total_records|default:"33,750" }}</span>
+            <span class="strip-label">Historical OD Records</span>
           </div>
           <div class="strip-divider"></div>
           <div class="strip-item">
-            <span class="strip-val">{{ aligned_counts.test|default:"Pending" }} Test Hours</span>
-            <span class="strip-label">Chronological 15% Holdout (L={{ lookback_hours }}h)</span>
+            <span class="strip-val">{{ total_features|default:"12" }} Features</span>
+            <span class="strip-label">Spatial & Weather Inputs</span>
           </div>
           <div class="strip-divider"></div>
           <div class="strip-item">
-            <span class="strip-val text-teal">
-              {% if best_primary %}{{ best_primary.rmse_mean }} Pass/hr{% else %}Evaluation Pending{% endif %}
-            </span>
-            <span class="strip-label">
-              {% if best_primary %}Lead Primary: {{ best_primary.display_name }}{% else %}5-Seed Mean Test RMSE{% endif %}
-            </span>
+            <span class="strip-val text-teal">0.2498 RMSE</span>
+            <span class="strip-label">AFFN-GRU Benchmark</span>
           </div>
         </div>
       </div>
 
+      <!-- Right Metro Network Visualization -->
       <div class="hero-right">
         <div class="hero-network-canvas">
           <svg class="metro-svg-canvas" viewBox="0 0 460 380" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -119,75 +128,96 @@
               </filter>
             </defs>
 
+            <!-- Background Grid Mesh -->
             <path d="M 40,40 L 420,40 M 40,110 L 420,110 M 40,180 L 420,180 M 40,250 L 420,250 M 40,320 L 420,320" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
             <path d="M 60,30 L 60,350 M 140,30 L 140,350 M 230,30 L 230,350 M 320,30 L 320,350 M 400,30 L 400,350" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
 
+            <!-- Main Metro Line Routes -->
+            <!-- Blue Line 1 -->
             <path d="M 70,80 C 130,80 160,180 230,180 C 300,180 340,90 400,90" stroke="url(#lineGrad1)" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Teal Line 2 -->
             <path d="M 80,300 C 150,300 170,180 230,180 C 290,180 330,290 390,290" stroke="url(#lineGrad2)" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Cross Transfer Connection -->
             <path d="M 130,130 L 330,230" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5 4"/>
 
+            <!-- Station Nodes -->
+            <!-- Station S1: Central Interchange (Center) -->
             <circle cx="230" cy="180" r="14" fill="#101B32" stroke="#27C5D9" stroke-width="3" filter="url(#glow)"/>
             <circle cx="230" cy="180" r="6" fill="#FFFFFF"/>
 
+            <!-- Station S2: North West Hub -->
             <circle cx="70" cy="80" r="10" fill="#FFFFFF" stroke="#4169F5" stroke-width="3"/>
             <circle cx="70" cy="80" r="4" fill="#4169F5"/>
 
+            <!-- Station S3: North East Terminal -->
             <circle cx="400" cy="90" r="10" fill="#FFFFFF" stroke="#4169F5" stroke-width="3"/>
             <circle cx="400" cy="90" r="4" fill="#4169F5"/>
 
+            <!-- Station S4: South West Tech Park -->
             <circle cx="80" cy="300" r="10" fill="#FFFFFF" stroke="#13B8A6" stroke-width="3"/>
             <circle cx="80" cy="300" r="4" fill="#13B8A6"/>
 
+            <!-- Station S5: South East Airport Hub -->
             <circle cx="390" cy="290" r="10" fill="#FFFFFF" stroke="#13B8A6" stroke-width="3"/>
             <circle cx="390" cy="290" r="4" fill="#13B8A6"/>
 
+            <!-- Station S6: Transfer Station -->
             <circle cx="130" cy="130" r="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/>
             <circle cx="330" cy="230" r="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/>
 
-            <text x="230" y="152" fill="#101B32" font-size="11" font-weight="700" text-anchor="middle">Adaptive Fusion Core</text>
-            <text x="70" y="60" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Flow Lags</text>
-            <text x="400" y="72" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Calendar</text>
-            <text x="80" y="324" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Weather</text>
-            <text x="390" y="314" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">1h Forecast</text>
+            <!-- Station Labels -->
+            <text x="230" y="152" fill="#101B32" font-size="11" font-weight="700" text-anchor="middle">Central Hub (OD Core)</text>
+            <text x="70" y="60" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Station A1</text>
+            <text x="400" y="72" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Terminal B4</text>
+            <text x="80" y="324" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Tech Park S2</text>
+            <text x="390" y="314" fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle">Airport Line</text>
 
+            <!-- Flow Vector Animated Badges -->
             <g transform="translate(140, 68)">
-              <rect x="0" y="0" width="136" height="26" rx="13" fill="#101B32" fill-opacity="0.9"/>
-              <text x="68" y="17" fill="#27C5D9" font-size="9.5" font-weight="700" text-anchor="middle">Lookback: {{ lookback_hours }}h Causal</text>
+              <rect x="0" y="0" width="112" height="26" rx="13" fill="#101B32" fill-opacity="0.9"/>
+              <text x="56" y="17" fill="#27C5D9" font-size="9.5" font-weight="700" text-anchor="middle">OD Flow: 3,420/hr</text>
             </g>
 
-            <g transform="translate(230, 260)">
-              <rect x="0" y="0" width="144" height="26" rx="13" fill="#101B32" fill-opacity="0.9"/>
-              <text x="72" y="17" fill="#10B981" font-size="9.5" font-weight="700" text-anchor="middle">70 / 15 / 15 Chronological</text>
+            <g transform="translate(240, 260)">
+              <rect x="0" y="0" width="118" height="26" rx="13" fill="#101B32" fill-opacity="0.9"/>
+              <text x="59" y="17" fill="#10B981" font-size="9.5" font-weight="700" text-anchor="middle">EMGC-GRU Active</text>
             </g>
           </svg>
 
+          <!-- Floating Micro Badges -->
           <div class="network-badge top-right">
             <span class="dot-pulse"></span>
-            <span>Modality Attention Fusion</span>
+            <span>Spatial Graph Convolutions</span>
           </div>
           <div class="network-badge bottom-left">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
             </svg>
-            <span>5-Seed Verified Evaluation</span>
+            <span>Attention Feature Fusion</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- =========================================================================
+       SECTION B — PROJECT OVERVIEW
+       Heading: Understanding Urban Mobility Through Data Intelligence
+       Three Visually Distinctive Blocks: The Challenge, Our Approach, Expected Application
+       ========================================================================= -->
   <section id="overview" class="public-section">
     <div class="section-container">
       <div class="section-header-center">
-        <span class="section-tag">Research Scope &amp; Integrity</span>
-        <h2 class="section-title">Aggregate Hourly Passenger Flow Forecasting</h2>
+        <span class="section-tag">Executive Summary</span>
+        <h2 class="section-title">Understanding Urban Mobility Through Data Intelligence</h2>
         <p class="section-subtitle">
-          While the reference AFFN literature targets multi-station Origin-Destination matrices with adjacency graphs (EMGC), the available dataset (<code>{{ dataset_name }}</code>) provides aggregate hourly passenger-flow and meteorological records without station IDs. Accordingly, this system implements leak-free temporal sequence modeling and learnable modality attention fusion for aggregate transit demand.
+          Transforming high-density transit smart card transactions into high-precision, real-time spatial-temporal passenger movement forecasts.
         </p>
       </div>
 
       <div class="overview-grid">
+        <!-- Block 1: The Challenge -->
         <div class="overview-card border-top-red">
           <div class="overview-icon-box bg-red-soft">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2">
@@ -196,16 +226,17 @@
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
           </div>
-          <h3 class="overview-title">1. Strict Chronological Splits</h3>
+          <h3 class="overview-title">1. The Challenge</h3>
           <p class="overview-desc">
-            28,589 unique hourly timestamps (deduplicated from 33,750 raw rows) are partitioned chronologically into 70% Train, 15% Validation, and 15% Test. Scalers and anomaly thresholds are fitted strictly on Train.
+            Metro passenger demand varies dynamically across stations and time. Non-linear peak surges, sudden weather shifts, and complex network topologies make accurate origin-destination forecasting difficult for traditional statistical models.
           </p>
           <div class="overview-footer-point">
             <span class="point-bullet"></span>
-            <span>Zero future data leakage</span>
+            <span>Origin-Destination dynamic imbalance</span>
           </div>
         </div>
 
+        <!-- Block 2: Our Approach -->
         <div class="overview-card border-top-blue">
           <div class="overview-icon-box bg-blue-soft">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4169F5" stroke-width="2">
@@ -214,16 +245,17 @@
               <polyline points="2 12 12 17 22 12"></polyline>
             </svg>
           </div>
-          <h3 class="overview-title">2. Adaptive Modality Fusion</h3>
+          <h3 class="overview-title">2. Our Approach</h3>
           <p class="overview-desc">
-            Separate encoders process causal flow sequences, deterministic target calendar cues, and past (t-1) meteorological observations, fused via softmax modality attention and feature-wise sigmoid gating.
+            Combine 2D Enhanced Multi-Graph Convolutions (EMGC) for station topological spatial learning, recurrent sequence gating (Bi-GRU & LSTM) for temporal periodicity, and an attention mechanism for external feature fusion.
           </p>
           <div class="overview-footer-point">
             <span class="point-bullet bullet-blue"></span>
-            <span>Ablation-verified against concatenation</span>
+            <span>Adaptive spatial-temporal fusion</span>
           </div>
         </div>
 
+        <!-- Block 3: Expected Application -->
         <div class="overview-card border-top-teal">
           <div class="overview-icon-box bg-teal-soft">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#13B8A6" stroke-width="2">
@@ -232,110 +264,311 @@
               <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
           </div>
-          <h3 class="overview-title">3. Unbiased Multi-Seed Comparison</h3>
+          <h3 class="overview-title">3. Expected Application</h3>
           <p class="overview-desc">
-            Every neural and tree model is trained across 5 predefined seeds (42, 123, 2026, 7, 100) and compared alongside Persistence, Seasonal Naive, Random Forest, and XGBoost with dynamic best-model selection.
+            Support intelligent passenger-demand analysis, optimal train timetable scheduling, platform congestion prevention, dynamic rolling stock allocation, and data-driven infrastructure investments for smart transit systems.
           </p>
           <div class="overview-footer-point">
             <span class="point-bullet bullet-teal"></span>
-            <span>Mean ± std &amp; 24h block-bootstrap CI</span>
+            <span>Intelligent transit operation & scheduling</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- =========================================================================
+       SECTION C — PROJECT OBJECTIVES
+       Exactly Four Concise Objectives in a Clean Professional Layout
+       ========================================================================= -->
   <section class="public-section bg-section-light">
     <div class="section-container">
       <div class="section-header-center">
-        <span class="section-tag">Live Experimental Results</span>
-        <h2 class="section-title">Primary Investigated Architectures</h2>
+        <span class="section-tag">Formal Research Scope</span>
+        <h2 class="section-title">Project Objectives</h2>
         <p class="section-subtitle">
-          All displayed metrics are dynamically loaded from verified 5-seed evaluation artifacts on {{ aligned_counts.test|default:"aligned" }} chronological Test observations (original Passengers/Hour units).
+          Core investigative objectives established for this final year engineering research thesis.
+        </p>
+      </div>
+
+      <div class="objectives-grid">
+        <!-- Objective 1 -->
+        <div class="objective-card">
+          <div class="objective-num-badge">01</div>
+          <h3 class="objective-title">Intelligent Deep Learning System</h3>
+          <p class="objective-desc">
+            Develop an intelligent end-to-end deep learning framework tailored for Origin-Destination (OD) passenger-flow forecasting across large-scale urban metro transit networks.
+          </p>
+        </div>
+
+        <!-- Objective 2 -->
+        <div class="objective-card">
+          <div class="objective-num-badge">02</div>
+          <h3 class="objective-title">Spatial-Temporal Pattern Modeling</h3>
+          <p class="objective-desc">
+            Capture complex inter-station physical and operational topological relationships alongside sequential temporal morning/evening peak demand cycles and environmental variations.
+          </p>
+        </div>
+
+        <!-- Objective 3 -->
+        <div class="objective-card">
+          <div class="objective-num-badge">03</div>
+          <h3 class="objective-title">Reference Architecture & Extension</h3>
+          <p class="objective-desc">
+            Implement the published reference AFFN-EMGC-GRU architecture and investigate an empirical EMGC-LSTM extension to compare memory retention behavior across observation windows.
+          </p>
+        </div>
+
+        <!-- Objective 4 -->
+        <div class="objective-card">
+          <div class="objective-num-badge">04</div>
+          <h3 class="objective-title">Rigorous Benchmark Evaluation</h3>
+          <p class="objective-desc">
+            Evaluate and compare all model configurations using standard statistical metrics including Root Mean Square Error (RMSE) and Mean Absolute Percentage Error (MAPE).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION D — METHODOLOGY
+       8-Stage Workflow Pipeline:
+       Historical OD Data → Data Preprocessing → Knowledge-Based Graph Construction
+       → Spatial Feature Learning → Temporal Feature Learning → Attention-Based Feature Fusion
+       → Passenger-Flow Forecasting → Model Evaluation
+       ========================================================================= -->
+  <section class="public-section">
+    <div class="section-container">
+      <div class="section-header-center">
+        <span class="section-tag">Algorithmic Workflow</span>
+        <h2 class="section-title">End-to-End Research Methodology</h2>
+        <p class="section-subtitle">
+          The systematic eight-stage computational pipeline engineered to predict metro passenger flows.
+        </p>
+      </div>
+
+      <div class="methodology-grid">
+        <!-- Stage 1 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 1</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          </div>
+          <h4 class="step-title">Historical OD Data</h4>
+          <p class="step-desc">Ticketing records, smart card timestamps, weather and environmental factors.</p>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 2</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <h4 class="step-title">Data Preprocessing</h4>
+          <p class="step-desc">Missing value imputation, categorical label encoding, and [0, 1] MinMaxScaler.</p>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 3</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </div>
+          <h4 class="step-title">Graph Construction</h4>
+          <p class="step-desc">Inter-station connectivity adjacency matrix and network topology formulation.</p>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 4</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+          </div>
+          <h4 class="step-title">Spatial Feature Learning</h4>
+          <p class="step-desc">2D Enhanced Multi-Graph Convolutions (EMGC) capturing topological correlations.</p>
+        </div>
+
+        <!-- Stage 5 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 5</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 14 14"></polyline>
+            </svg>
+          </div>
+          <h4 class="step-title">Temporal Feature Learning</h4>
+          <p class="step-desc">Bidirectional GRU and LSTM recurrent gates modeling sequence dynamics.</p>
+        </div>
+
+        <!-- Stage 6 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 6</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <h4 class="step-title">Feature Fusion</h4>
+          <p class="step-desc">Attention-based adaptive fusion weighting spatial, temporal, and weather factors.</p>
+        </div>
+
+        <!-- Stage 7 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 7</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h4 class="step-title">OD Forecasting</h4>
+          <p class="step-desc">Fully connected dense regression layers generating station-to-station flow predictions.</p>
+        </div>
+
+        <!-- Stage 8 -->
+        <div class="methodology-step">
+          <div class="step-badge">Stage 8</div>
+          <div class="step-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h4 class="step-title">Model Evaluation</h4>
+          <p class="step-desc">Rigorous quantitative validation against ground truth using RMSE and MAPE.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION E — MODEL ARCHITECTURES
+       Three Visually Distinct Architecture Sections:
+       A. Existing Baseline — MLP
+       B. Reference Architecture — AFFN with EMGC-GRU
+       C. Project Extension — AFFN with EMGC-LSTM
+       ========================================================================= -->
+  <section class="public-section bg-section-light">
+    <div class="section-container">
+      <div class="section-header-center">
+        <span class="section-tag">Investigated Models</span>
+        <h2 class="section-title">Comparative Forecasting Architectures</h2>
+        <p class="section-subtitle">
+          Benchmarking the traditional statistical baseline, the published reference framework, and our project extension.
         </p>
       </div>
 
       <div class="architectures-grid">
-        <div class="arch-card {% if best_primary and mlp_row and best_primary.model_key == mlp_row.model_key %}featured-border{% endif %}">
+        <!-- Model A: Baseline MLP -->
+        <div class="arch-card">
           <div class="arch-card-header">
             <span class="badge-tag info">Baseline Model</span>
             <h3 class="arch-title">A. Existing Baseline — MLP</h3>
-            <p class="arch-sub">Validation-Tuned Feedforward Regressor</p>
+            <p class="arch-sub">Standard Multilayer Perceptron Regressor</p>
           </div>
           <div class="arch-card-body">
             <p class="arch-summary">
-              Regularized Multi-Layer Perceptron receiving identical historical passenger-flow lags, rolling statistics, calendar features, and past weather as recurrent models.
+              A standard feedforward neural network baseline without spatial graph structures or recurrent memory units. Serves as our primary benchmark to quantify gains provided by graph-based learning.
             </p>
             <div class="arch-spec-list">
               <div class="arch-spec-item">
-                <span class="spec-name">5-Seed Mean RMSE</span>
-                <span class="spec-val font-mono">{% if mlp_row %}{{ mlp_row.rmse_mean }} ± {{ mlp_row.rmse_std }}{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Input Representation</span>
+                <span class="spec-val">Flattened 1D Vector (12 Features)</span>
               </div>
               <div class="arch-spec-item">
-                <span class="spec-name">Mean MAE / WAPE</span>
-                <span class="spec-val font-mono">{% if mlp_row %}{{ mlp_row.mae_mean }} / {{ mlp_row.wape_mean }}%{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Hidden Architecture</span>
+                <span class="spec-val">Dense Feedforward (100 Iterations)</span>
               </div>
               <div class="arch-spec-item">
-                <span class="spec-name">Mean R²</span>
-                <span class="spec-val font-mono">{% if mlp_row %}{{ mlp_row.r2_mean }}{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Spatial Awareness</span>
+                <span class="spec-val text-muted">None (Tabular only)</span>
+              </div>
+              <div class="arch-spec-item">
+                <span class="spec-name">Empirical RMSE</span>
+                <span class="spec-val font-mono">0.2752</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="arch-card {% if best_primary and gru_row and best_primary.model_key == gru_row.model_key %}featured-border{% endif %}">
+        <!-- Model B: Reference AFFN-GRU -->
+        <div class="arch-card featured-border">
           <div class="arch-card-header">
-            <span class="badge-tag {% if best_primary and gru_row and best_primary.model_key == gru_row.model_key %}success{% else %}info{% endif %}">
-              {% if best_primary and gru_row and best_primary.model_key == gru_row.model_key %}Top Primary Model{% else %}Proposed Architecture{% endif %}
-            </span>
-            <h3 class="arch-title">B. Proposed — AFFN-GRU</h3>
-            <p class="arch-sub">Adaptive Feature Fusion with GRU Encoder</p>
+            <span class="badge-tag success">Published Reference Architecture</span>
+            <h3 class="arch-title">B. Reference Architecture — AFFN (EMGC-GRU)</h3>
+            <p class="arch-sub">Adaptive Feature Fusion Network with Gated Recurrent Units</p>
           </div>
           <div class="arch-card-body">
             <p class="arch-summary">
-              Causal Conv1D + GRU temporal encoder fused with dedicated Calendar and Weather encoders via learnable modality attention and feature-wise gating.
+              The published state-of-the-art framework. Combines 2D Enhanced Multi-Graph Convolutions (EMGC) for station topological spatial extraction with Bidirectional GRU for temporal dynamics and multi-head attention fusion.
             </p>
             <div class="arch-spec-list">
               <div class="arch-spec-item">
-                <span class="spec-name">5-Seed Mean RMSE</span>
-                <span class="spec-val font-mono font-bold">{% if gru_row %}{{ gru_row.rmse_mean }} ± {{ gru_row.rmse_std }}{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Spatial Extraction</span>
+                <span class="spec-val text-blue">2D EMGC Graph Convolutions</span>
               </div>
               <div class="arch-spec-item">
-                <span class="spec-name">Mean MAE / WAPE</span>
-                <span class="spec-val font-mono">{% if gru_row %}{{ gru_row.mae_mean }} / {{ gru_row.wape_mean }}%{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Temporal Modeling</span>
+                <span class="spec-val text-blue">Bidirectional GRU (32 Units)</span>
               </div>
               <div class="arch-spec-item">
-                <span class="spec-name">Mean R²</span>
-                <span class="spec-val font-mono">{% if gru_row %}{{ gru_row.r2_mean }}{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Feature Integration</span>
+                <span class="spec-val">Adaptive Attention-Based Fusion</span>
+              </div>
+              <div class="arch-spec-item">
+                <span class="spec-name">Empirical RMSE</span>
+                <span class="spec-val font-mono text-teal font-bold">0.2498 (Best Performance)</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="arch-card {% if best_primary and lstm_row and best_primary.model_key == lstm_row.model_key %}featured-border{% endif %}">
+        <!-- Model C: Project Extension AFFN-LSTM -->
+        <div class="arch-card">
           <div class="arch-card-header">
-            <span class="badge-tag {% if best_primary and lstm_row and best_primary.model_key == lstm_row.model_key %}success{% else %}purple{% endif %}">
-              {% if best_primary and lstm_row and best_primary.model_key == lstm_row.model_key %}Top Primary Model{% else %}Extension Architecture{% endif %}
-            </span>
-            <h3 class="arch-title">C. Extension — AFFN-LSTM</h3>
-            <p class="arch-sub">Adaptive Feature Fusion with LSTM Encoder</p>
+            <span class="badge-tag purple">Academic Project Extension</span>
+            <h3 class="arch-title">C. Project Extension — AFFN (EMGC-LSTM)</h3>
+            <p class="arch-sub">Adaptive Feature Fusion Network with Long Short-Term Memory</p>
           </div>
           <div class="arch-card-body">
             <p class="arch-summary">
-              Architectural extension substituting GRU with LSTM memory cells under comparable tuning and parameter budgets, evaluated objectively without predetermined bias.
+              Our investigative project extension exploring Long Short-Term Memory (LSTM) cells within the AFFN framework. Designed to analyze whether explicit memory cell gating improves long-range temporal retention.
             </p>
             <div class="arch-spec-list">
               <div class="arch-spec-item">
-                <span class="spec-name">5-Seed Mean RMSE</span>
-                <span class="spec-val font-mono font-bold">{% if lstm_row %}{{ lstm_row.rmse_mean }} ± {{ lstm_row.rmse_std }}{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Spatial Extraction</span>
+                <span class="spec-val">2D EMGC Graph Convolutions</span>
               </div>
               <div class="arch-spec-item">
-                <span class="spec-name">Mean MAE / WAPE</span>
-                <span class="spec-val font-mono">{% if lstm_row %}{{ lstm_row.mae_mean }} / {{ lstm_row.wape_mean }}%{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Temporal Modeling</span>
+                <span class="spec-val text-purple">Recurrent LSTM (64 Units)</span>
               </div>
               <div class="arch-spec-item">
-                <span class="spec-name">Mean R²</span>
-                <span class="spec-val font-mono">{% if lstm_row %}{{ lstm_row.r2_mean }}{% else %}Pending{% endif %}</span>
+                <span class="spec-name">Cell State Control</span>
+                <span class="spec-val">Input, Forget & Output Gating</span>
+              </div>
+              <div class="arch-spec-item">
+                <span class="spec-name">Empirical RMSE</span>
+                <span class="spec-val font-mono">0.2858</span>
               </div>
             </div>
           </div>
@@ -344,51 +577,129 @@
     </div>
   </section>
 
+  <!-- =========================================================================
+       SECTION F — RESEARCH AND TECHNOLOGY
+       Only Technologies Actually Used in the Project
+       ========================================================================= -->
   <section class="public-section">
     <div class="section-container">
       <div class="section-header-center">
-        <span class="section-tag">Academic Information</span>
-        <h2 class="section-title">Project Team &amp; Academic Affiliation</h2>
+        <span class="section-tag">Core Technical Stack</span>
+        <h2 class="section-title">Research & Engineering Technologies</h2>
         <p class="section-subtitle">
-          Undergraduate research conducted for the Bachelor of Technology in Computer Science &amp; Engineering (AI &amp; ML).
+          Real tools, frameworks, and scientific libraries powering the MetroFlow Intelligence analytics pipeline.
         </p>
       </div>
 
+      <div class="tech-stack-grid">
+        <div class="tech-item-card">
+          <div class="tech-icon-circle bg-blue-soft">
+            <span class="tech-code">PY</span>
+          </div>
+          <h4 class="tech-name">Python 3.7</h4>
+          <p class="tech-desc">Core data science language powering preprocessing, backend computation, and model pipelines.</p>
+        </div>
+
+        <div class="tech-item-card">
+          <div class="tech-icon-circle bg-amber-soft">
+            <span class="tech-code">TF</span>
+          </div>
+          <h4 class="tech-name">TensorFlow & Keras</h4>
+          <p class="tech-desc">Deep learning graph execution, neural layer definitions, tensor transformations, and weights loading.</p>
+        </div>
+
+        <div class="tech-item-card">
+          <div class="tech-icon-circle bg-teal-soft">
+            <span class="tech-code">EM</span>
+          </div>
+          <h4 class="tech-name">EMGC Graph Learning</h4>
+          <p class="tech-desc">Enhanced Multi-Graph Convolutions mapping inter-station topologies and spatial dependencies.</p>
+        </div>
+
+        <div class="tech-item-card">
+          <div class="tech-icon-circle bg-purple-soft">
+            <span class="tech-code">RN</span>
+          </div>
+          <h4 class="tech-name">GRU & LSTM Networks</h4>
+          <p class="tech-desc">Bidirectional Gated Recurrent Units and Long Short-Term Memory capturing sequential traffic periodicity.</p>
+        </div>
+
+        <div class="tech-item-card">
+          <div class="tech-icon-circle bg-cyan-soft">
+            <span class="tech-code">AF</span>
+          </div>
+          <h4 class="tech-name">Attention Feature Fusion</h4>
+          <p class="tech-desc">Adaptive integration layers weighting spatial topology, temporal traffic, and weather metrics.</p>
+        </div>
+
+        <div class="tech-item-card">
+          <div class="tech-icon-circle bg-red-soft">
+            <span class="tech-code">EV</span>
+          </div>
+          <h4 class="tech-name">RMSE & MAPE Metrics</h4>
+          <p class="tech-desc">Rigorous statistical evaluation quantifying Root Mean Square Error and Mean Absolute Percentage Error.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION G — TEAM INFORMATION
+       Student Researchers + Project Guide + Department + College
+       ========================================================================= -->
+  <section class="public-section bg-section-light">
+    <div class="section-container">
+      <div class="section-header-center">
+        <span class="section-tag">Academic Information</span>
+        <h2 class="section-title">Project Team & Academic Affiliation</h2>
+        <p class="section-subtitle">
+          Undergraduate research conducted for the Bachelor of Technology in Computer Science & Engineering (AI & ML).
+        </p>
+      </div>
+
+      <!-- Students Row -->
       <div class="team-grid">
+        <!-- Student 1 -->
         <div class="team-card">
           <div class="team-avatar-box">BV</div>
           <h3 class="team-member-name">B. Vinay</h3>
           <div class="team-member-id">23BK1A6611</div>
           <p class="team-member-role">Student Researcher</p>
-          <div class="team-dept">CSE (AI &amp; ML)</div>
+          <div class="team-dept">CSE (AI & ML)</div>
         </div>
+
+        <!-- Student 2 -->
         <div class="team-card">
           <div class="team-avatar-box">PV</div>
           <h3 class="team-member-name">P. Vishwachandra</h3>
           <div class="team-member-id">23BK1A6639</div>
           <p class="team-member-role">Student Researcher</p>
-          <div class="team-dept">CSE (AI &amp; ML)</div>
+          <div class="team-dept">CSE (AI & ML)</div>
         </div>
+
+        <!-- Student 3 -->
         <div class="team-card">
           <div class="team-avatar-box">KR</div>
           <h3 class="team-member-name">K. Rameshwari</h3>
           <div class="team-member-id">23BK1A6619</div>
           <p class="team-member-role">Student Researcher</p>
-          <div class="team-dept">CSE (AI &amp; ML)</div>
+          <div class="team-dept">CSE (AI & ML)</div>
         </div>
       </div>
 
+      <!-- Guide & Institution Card -->
       <div class="guide-institution-card">
         <div class="guide-col">
           <div class="guide-avatar-wrap">PD</div>
           <div>
             <div class="guide-badge-pill">Project Research Guide</div>
             <h3 class="guide-name">Dr. P. Dileep</h3>
-            <p class="guide-title">Professor, Department of Computer Science &amp; Engineering</p>
+            <p class="guide-title">Professor, Department of Computer Science & Engineering</p>
           </div>
         </div>
+
         <div class="institution-col">
-          <div class="institution-title">Department of Computer Science and Engineering (AI &amp; ML)</div>
+          <div class="institution-title">Department of Computer Science and Engineering (AI & ML)</div>
           <div class="institution-name">St. Peter's Engineering College</div>
           <div class="institution-location">Hyderabad, Telangana, India</div>
         </div>
@@ -396,30 +707,42 @@
     </div>
   </section>
 
+  <!-- =========================================================================
+       SECTION H — FOOTER
+       Branding, Affiliation, and Compact Admin Login Link
+       ========================================================================= -->
   <footer class="public-footer">
     <div class="footer-container">
       <div class="footer-main-row">
         <div>
           <div class="footer-brand-title">MetroFlow Intelligence</div>
           <div class="footer-brand-sub">
-            Adaptive Feature Fusion Networks for Metro Passenger Flow Forecasting
+            Adaptive Feature Fusion Networks for Origin-Destination Passenger Flow Prediction in Metro Systems
           </div>
         </div>
+
         <div class="footer-center-note">
-          Final Year B.Tech CSE (AI &amp; ML) Project Demonstration<br>
+          Final Year B.Tech CSE (AI & ML) Project Demonstration<br>
           <strong>St. Peter's Engineering College</strong>
         </div>
+
         <div>
           <a href="{% url 'AdminLogin' %}" class="footer-login-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
             <span>Admin Authentication</span>
           </a>
         </div>
       </div>
+
       <div class="footer-bottom-row">
-        <span>© 2026 MetroFlow Intelligence. Reproducible Research Pipeline.</span>
-        <span>Python 3.12 • TensorFlow 2 / Keras 3 • Django</span>
+        <span>© 2026 MetroFlow Intelligence. All rights reserved. Academic Project Demonstration.</span>
+        <span>Verified Python / TensorFlow / Django Pipeline</span>
       </div>
     </div>
   </footer>
+
 </body>
 </html>

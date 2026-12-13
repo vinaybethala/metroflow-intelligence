@@ -28,17 +28,6 @@ os.chdir = _safe_chdir
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC_DIR = os.path.join(BASE_DIR, 'src')
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
-# Ensure KERAS_HOME points to a writable directory in restricted/container environments
-if not os.environ.get('KERAS_HOME'):
-    _default_keras_dir = os.path.join(os.path.expanduser('~'), '.keras')
-    if not os.access(_default_keras_dir, os.W_OK):
-        _fallback_keras = os.path.join(BASE_DIR, '.keras_cache')
-        os.makedirs(_fallback_keras, exist_ok=True)
-        os.environ['KERAS_HOME'] = _fallback_keras
 
 
 # Quick-start development settings - unsuitable for production
@@ -67,7 +56,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -145,12 +133,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/2.1/howto/static-files/
 
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'MetroApp', 'static'),
 ]
-
-# Django 6.0+ compatibility / clean default auto field
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
